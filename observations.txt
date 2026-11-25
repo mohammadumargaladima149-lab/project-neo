@@ -1,0 +1,46 @@
+
+pages to make
+
+welcome screen
+community guidelines
+privacy
+need help
+forgot password
+
+sign up
+need to make contents diasppear after task bar
+link to onboarding page
+link to google account
+
+log in
+need to make contents diasppear after taskbar
+centre the new to community?
+link create account to onboarding page
+link to google account
+link log in button to onboarding page
+
+onboarding
+link onboarding to feed screen
+
+feed
+link various buttons to their proper screens
+need to make contents diasppear after task bar
+
+saved
+make all the buttons interactive
+link various buttons to their proper screens
+need to make contents diasppear after task bar
+
+create dilema
+still deliberating
+
+Activity
+just a brush through it
+
+Profile
+make buttons interactive
+
+
+
+
+

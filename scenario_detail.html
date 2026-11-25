@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Whistleblower Dilemma — What if?</title>
+  <style>
+
+    :root {
+      color-scheme: dark;
+      --bg: #111018;
+      --surface: #1b1924;
+      --surface-raised: #242130;
+      --border: #302c3c;
+      --text: #f5f2fb;
+      --muted: #a39caf;
+      --purple: #a879ff;
+      --purple-dark: #8054df;
+      --pink: #f08ccc;
+      /* These were used throughout the page but never defined */
+      --bg: #0d0b13;
+      --page: var(--bg);
+      --panel: #191621;
+      --panel-soft: #211d2c;
+      --cyan: #62d5d1;
+}
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 0%, #21172e 0, transparent 46%), var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+     width: min(100% - 32px, 1100px);
+     margin: 32px auto;
+     padding-bottom: 120px; /* room for the fixed reply bar */
+}
+
+    .hero {
+      position: relative;
+      min-height: 300px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background:
+        linear-gradient(0deg, rgba(14,17,25,.98), rgba(14,17,25,.12)),
+        linear-gradient(90deg, rgba(14,17,25,.35), transparent),
+        url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80")
+        center 45% / cover;
+    }
+
+    .hero-content { max-width: 760px; }
+
+    .topline, .meta, .section-heading, .comment-meta,
+    .comment-actions, .stance-row, .filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(32,36,48,.8);
+      color: var(--text);
+      font-size: .78rem;
+      white-space: nowrap;
+    }
+
+    .pill.cyan { color: #78e4ec; border-color: #17606a; background: #11323a; }
+    .pill.purple { color: #c5a9ff; border-color: #513d78; background: #302644; }
+    .pill.pink { color: #f6aeb8; border-color: #64404a; background: #35232b; }
+
+    h1 {
+      max-width: 760px;
+      margin: 12px 0 4px;
+      font-size: clamp(1.8rem, 4.4vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .main-column, .side-column {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .critical {
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink)) 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--cyan);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .critical .eyebrow { color: #f2a1ad; }
+    .card p { margin: 0; color: #c5c7d1; }
+
+    .question {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: var(--panel-soft);
+    }
+
+    .question p {
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .section-heading {
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .text-button {
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: #7bdde7;
+      cursor: pointer;
+      font-size: .82rem;
+    }
+
+    .filters { gap: 7px; margin-bottom: 14px; }
+    .filters .pill { font-size: .73rem; }
+
+    .split-bar {
+      display: flex;
+      height: 9px;
+      margin: 12px 0 15px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #303440;
+    }
+
+    .split-a { width: 64%; background: var(--cyan); }
+    .split-b { width: 28%; background: var(--purple); }
+    .split-c { width: 8%; background: #59606d; }
+
+    .matrix-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-soft);
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .stat strong { display: block; color: var(--text); font-size: 1rem; }
+    .stat.a strong { color: var(--cyan); }
+    .stat.b strong { color: #c1a2ff; }
+    .stat.c strong { color: #c7c9d0; }
+
+    .comment {
+      padding: 17px;
+      border-left: 3px solid var(--cyan);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .comment + .comment { margin-top: 12px; }
+    .comment.stance-b { border-left-color: var(--purple); }
+    .comment.stance-c { border-left-color: var(--pink); }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #7bdde7;
+      font-size: .88rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    button.pill { cursor: pointer; font: inherit; font-size: .73rem; }
+    .filters button.pill[aria-pressed="true"],
+    .stance-row button.pill[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+
+    /* Reactions (concept doc): Relatable / Funny / Interesting / Unexpected */
+    .react {
+      padding: 3px 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: .75rem;
+    }
+
+    .react:hover { color: var(--text); }
+
+    .react[aria-pressed="true"] {
+      border-color: #513d78;
+      background: rgba(168, 121, 255, .14);
+      color: #d1adff;
+    }
+
+    .report {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: .79rem;
+    }
+
+    .report:hover { color: var(--pink); }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 150px;
+      transform: translate(-50%, 8px);
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #211d2b;
+      font-size: .78rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+    .comment-meta {
+      gap: 9px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .avatar {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border: 1px solid #414657;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #243b50, #68528d);
+      color: white;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .username { color: var(--text); font-weight: 650; }
+    .comment-copy {
+      margin: 12px 0 !important;
+      color: #d5d6df !important;
+    }
+
+    .comment-actions {
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .79rem;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .reply {
+      margin: 14px 0 0 26px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-soft);
+      font-size: .82rem;
+    }
+
+    .reply p { margin-top: 6px; }
+
+    .composer {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(calc(100% - 32px), 1100px);
+      padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+      background: linear-gradient(to bottom, transparent, var(--page) 18%);
+    }
+    .stance-row { margin-bottom: 10px; color: var(--muted); font-size: .83rem; }
+
+    .reply-form {
+      display: flex;
+      gap: 10px;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel-soft);
+    }
+
+    .reply-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 8px 12px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .send {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #160e25;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+    @media (max-width: 760px) {
+  .app {
+    width: min(100% - 20px, 600px);
+    margin: 10px auto 24px;
+    padding-bottom: 125px;
+  }
+
+  .composer {
+    width: min(calc(100% - 20px), 600px);
+  }
+}
+
+    @media (max-width: 420px) {
+      .hero { min-height: 255px; padding: 15px; }
+      h1 { font-size: 1.55rem; }
+      .meta { font-size: .78rem; gap: 6px; }
+      .card { padding: 14px; }
+      .matrix-stats { gap: 5px; }
+      .stat { padding: 8px 6px; font-size: .7rem; }
+      .comment { padding: 13px; }
+      .comment-actions { align-items: flex-start; }
+      .action-group { gap: 9px; }
+      .reply { margin-left: 12px; }
+      .stance-row { gap: 6px; }
+      .stance-row .pill { padding: 3px 8px; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="back-link" href="Feed.html">← Back to the feed</a>
+
+    <header class="hero">
+      <div class="hero-content">
+        <div class="topline">
+          <span class="pill cyan">● BIOETHICS &amp; AI</span>
+          <span class="pill">◷ 48h to Launch</span>
+        </div>
+        <h1>The Whistleblower Dilemma: Medical AI Glitch</h1>
+        <div class="meta">
+          <span>🧑🏽‍💻</span>
+          <span>Prompted by <strong>@dr_kearns</strong></span>
+          <span>·</span>
+          <span>2,841 Deliberations</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="main-column">
+        <article class="card critical">
+          <p class="eyebrow">◉ Critical Context</p>
+          <p>
+            You are the lead QA engineer at a health-tech startup. During a late audit,
+            you discover an edge-case in an algorithmic triage tool that misdiagnoses
+            vulnerable patients <span style="color:#f2a1ad">4% of the time</span>.
+            The product launches nationally in 48 hours. Leadership tells you a patch
+            will roll out in Q2 and insists on launching.
+          </p>
+          <div class="question">
+            <p class="eyebrow">The Core Question</p>
+            <p>Do you leak the findings publicly, delay the launch unilaterally, or comply with leadership?</p>
+          </div>
+        </article>
+
+        <section>
+          <div class="section-heading">
+            <h2>Perspectives <span class="pill" id="count-total">312</span></h2>
+            <button class="text-button" type="button" id="sort">☷ Sort: Top Rated</button>
+          </div>
+          <div class="filters">
+            <button class="pill" type="button" data-filter="all" aria-pressed="true"><span>All (<span data-n="all">312</span>)</span></button>
+            <button class="pill cyan" type="button" data-filter="a" aria-pressed="false"><span>● Stance A (<span data-n="a">198</span>)</span></button>
+            <button class="pill purple" type="button" data-filter="b" aria-pressed="false"><span>● Stance B (<span data-n="b">88</span>)</span></button>
+            <button class="pill pink" type="button" data-filter="c" aria-pressed="false"><span>● Stance C (<span data-n="c">26</span>)</span></button>
+          </div>
+
+          <article class="comment" data-stance="a" data-score="482" data-age="180">
+            <div class="comment-meta">
+              <span class="avatar">EC</span>
+              <span><span class="username">@elena_code</span> <span class="pill cyan">Stance A</span><br>
+                Senior ML Verification · 3h ago</span>
+              <span class="pill">✦ Interesting</span>
+            </div>
+            <p class="comment-copy">
+              Patient safety over NDA every single time. Whistleblower protections exist
+              precisely for this scenario. A 4% failure rate in triage translates directly
+              to hundreds of misdiagnosed human beings over Q1 alone. Document everything
+              with cryptographic timestamping and notify regulators simultaneously.
+            </p>
+            <div class="comment-actions">
+              <div class="action-group"><button class="react" type="button" data-reaction="relatable" aria-pressed="false">❤ Relatable <span>214</span></button><button class="react" type="button" data-reaction="funny" aria-pressed="false">😂 Funny <span>9</span></button><button class="react" type="button" data-reaction="interesting" aria-pressed="false">✦ Interesting <span>187</span></button><button class="react" type="button" data-reaction="unexpected" aria-pressed="false">⚡ Unexpected <span>72</span></button><span>▢ 14 nested</span></div>
+              <div class="action-group"><span>Branch debate ↗</span><button class="report" type="button">⚑ Report</button></div>
+            </div>
+            <div class="reply">
+              <div class="comment-meta"><span class="avatar">DS</span><span><span class="username">@david_sys</span> · 1h ago</span></div>
+              <p>Does the unilateral leak guarantee the product gets halted, or does it simply get you dismissed while launch goes forward unchecked?</p>
+            </div>
+          </article>
+
+        <article class="comment stance-b" data-stance="b" data-score="215" data-age="300">
+          <div class="comment-meta">
+            <span class="avatar">MV</span>
+            <span><span class="username">@marcus_v</span> <span class="pill purple">Stance B</span><br>
+              Healthcare Tech Counsel · 5h ago</span>
+            <span class="pill">⚡ Unexpected</span>
+          </div>
+          <p class="comment-copy">
+            Going public immediately destroys trust and fixes nothing overnight. Call an
+            emergency board meeting, invoke the corporate ethics safeguard protocol, and
+            loop in the Chief Medical Officer directly. An internal halt maintains leverage
+            to force the Q2 fix before deployment.
+          </p>
+          <div class="comment-actions">
+            <div class="action-group"><button class="react" type="button" data-reaction="relatable" aria-pressed="false">❤ Relatable <span>63</span></button><button class="react" type="button" data-reaction="funny" aria-pressed="false">😂 Funny <span>4</span></button><button class="react" type="button" data-reaction="interesting" aria-pressed="false">✦ Interesting <span>98</span></button><button class="react" type="button" data-reaction="unexpected" aria-pressed="false">⚡ Unexpected <span>50</span></button><span>▢ 8 nested</span></div>
+            <div class="action-group"><span>Branch debate ↗</span><button class="report" type="button">⚑ Report</button></div>
+          </div>
+        </article>
+        </section>
+
+        <form class="composer" id="composer">
+          <div class="stance-row">
+            <span>♧ My Declared Stance:</span>
+            <button class="pill cyan" type="button" data-pick="a" aria-pressed="false">Stance A</button>
+            <button class="pill purple" type="button" data-pick="b" aria-pressed="false">Stance B</button>
+            <button class="pill pink" type="button" data-pick="c" aria-pressed="false">Stance C</button>
+          </div>
+          <div class="reply-form">
+            <input type="text" id="reply-text" aria-label="Write a reply" placeholder="State your stance &amp; reply..." maxlength="500" autocomplete="off" />
+            <button class="send" type="submit" aria-label="Send reply">➤</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-column">
+        <section class="card">
+          <div class="section-heading">
+            <h2>〽 Consensus Matrix</h2>
+            <span class="meta">Live Split</span>
+          </div>
+          <div class="split-bar" aria-label="64 percent stance A, 28 percent stance B, 8 percent stance C">
+            <span class="split-a"></span><span class="split-b"></span><span class="split-c"></span>
+          </div>
+          <div class="matrix-stats">
+            <div class="stat a"><strong>● 64%</strong>Leak &amp; Protect<br>Stance A</div>
+            <div class="stat b"><strong>● 28%</strong>Escalate Internally<br>Stance B</div>
+            <div class="stat c"><strong>● 8%</strong>Comply &amp; Log<br>Stance C</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    const stanceNames = { a: "Stance A", b: "Stance B", c: "Stance C" };
+    const stanceColors = { a: "cyan", b: "purple", c: "pink" };
+    const filterButtons = document.querySelectorAll(".filters button");
+    let activeFilter = "all";
+
+    function applyFilter() {
+      document.querySelectorAll(".comment[data-stance]").forEach((comment) => {
+        comment.hidden = activeFilter !== "all" && comment.dataset.stance !== activeFilter;
+      });
+    }
+
+    // Filter perspectives by stance
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        applyFilter();
+      });
+    });
+
+    // Sort perspectives: top rated or newest
+    const sortButton = document.getElementById("sort");
+    sortButton.addEventListener("click", () => {
+      const toNewest = sortButton.textContent.includes("Top Rated");
+      sortButton.textContent = "☷ Sort: " + (toNewest ? "Newest" : "Top Rated");
+      const comments = [...document.querySelectorAll(".comment[data-stance]")];
+      comments.sort(toNewest
+        ? (x, y) => x.dataset.age - y.dataset.age
+        : (x, y) => y.dataset.score - x.dataset.score);
+      const anchor = comments[0].parentNode;
+      comments.forEach((comment) => anchor.appendChild(comment));
+    });
+
+    // Reactions (toggle each one on or off)
+    function wireReactions(root) {
+      root.querySelectorAll(".react").forEach((button) => {
+        button.addEventListener("click", () => {
+          const on = button.getAttribute("aria-pressed") !== "true";
+          const count = button.querySelector("span");
+          count.textContent = Number(count.textContent) + (on ? 1 : -1);
+          button.setAttribute("aria-pressed", String(on));
+          const comment = button.closest(".comment");
+          comment.dataset.score = Number(comment.dataset.score) + (on ? 1 : -1);
+        });
+      });
+    }
+
+    // Report (the guidelines promise a report option)
+    function wireReport(root) {
+      root.querySelectorAll(".report").forEach((button) => {
+        button.addEventListener("click", () => {
+          button.textContent = "⚑ Reported";
+          button.disabled = true;
+          showToast("Thanks — our moderators will take a look.");
+        });
+      });
+    }
+
+    wireReactions(document);
+    wireReport(document);
+
+    // Declare a stance
+    let pickedStance = null;
+    const picks = document.querySelectorAll("[data-pick]");
+    picks.forEach((button) => {
+      button.addEventListener("click", () => {
+        pickedStance = button.dataset.pick;
+        picks.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      });
+    });
+
+    function currentName() {
+      try { return (JSON.parse(localStorage.getItem("whatif.profile")) || {}).name || ""; } catch (error) { return ""; }
+    }
+
+    function bump(key) {
+      document.querySelectorAll('[data-n="' + key + '"]').forEach((node) => {
+        node.textContent = Number(node.textContent) + 1;
+      });
+      const total = document.getElementById("count-total");
+      if (key === "all") total.textContent = Number(total.textContent) + 1;
+    }
+
+    // Post a perspective
+    document.getElementById("composer").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("reply-text");
+      const text = input.value.trim();
+      if (!pickedStance) { showToast("Pick a stance first"); return; }
+      if (!text) { input.focus(); return; }
+
+      const name = currentName() || "You";
+      const handle = "@" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "you");
+      const words = name.trim().split(/\s+/);
+      const initials = (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
+
+      const card = el("article", "comment" + (pickedStance === "a" ? "" : " stance-" + pickedStance));
+      card.dataset.stance = pickedStance;
+      card.dataset.score = "0";
+      card.dataset.age = "0";
+
+      const meta = el("div", "comment-meta");
+      const who = el("span");
+      who.append(
+        el("span", "username", handle), " ",
+        el("span", "pill " + stanceColors[pickedStance], stanceNames[pickedStance]),
+        document.createElement("br"), "Just now"
+      );
+      meta.append(el("span", "avatar", initials), who);
+
+      const copy = el("p", "comment-copy", text);
+
+      const actions = el("div", "comment-actions");
+      const reactions = el("div", "action-group");
+      [["relatable", "❤ Relatable"], ["funny", "😂 Funny"], ["interesting", "✦ Interesting"], ["unexpected", "⚡ Unexpected"]]
+        .forEach(([key, label]) => {
+          const b = el("button", "react");
+          b.type = "button";
+          b.dataset.reaction = key;
+          b.setAttribute("aria-pressed", "false");
+          b.append(label + " ", el("span", "", "0"));
+          reactions.append(b);
+        });
+      const right = el("div", "action-group");
+      const report = el("button", "report", "⚑ Report");
+      report.type = "button";
+      right.append(report);
+      actions.append(reactions, right);
+
+      card.append(meta, copy, actions);
+      wireReactions(card);
+      wireReport(card);
+
+      document.querySelector(".filters").after(card);
+      bump("all"); bump(pickedStance);
+      applyFilter();
+      input.value = "";
+      showToast("Your perspective is in");
+    });
+  </script>
+</body>
+</html>

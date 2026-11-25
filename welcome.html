@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+</head>
+<body>
+    <style>
+
+     :root {
+  color-scheme: dark;
+  --bg: #0d0b13;
+  --panel: #191621;
+  --panel-light: #211d2c;
+  --border: #302b3b;
+  --text: #f3effa;
+  --muted: #a19aad;
+  --purple: #b78aff;
+  --teal: #62d5d1;
+}
+ .welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 0%, #21172e 0, transparent 46%),
+    var(--bg);
+  text-align: center;
+}
+
+
+.welcome-card {
+  width: min(100%, 620px);
+  padding: clamp(30px, 6vw, 64px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #211d2b, #17141e 80%);
+  box-shadow: 0 20px 60px #0006;
+}
+
+.welcome-card .eyebrow {
+  color: var(--teal);
+}
+
+.welcome-card h1 {
+  margin-bottom: 16px;
+  font-size: clamp(36px, 7vw, 64px);
+}
+
+.welcome-copy {
+  max-width: 440px;
+  margin: 0 auto 28px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.welcome-button {
+  display: inline-block;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d2a6ff, #a976ed);
+  color: #21152f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.welcome-button:hover {
+  filter: brightness(1.1);
+  text-decoration: none;
+}
+
+
+
+.app,
+.taskbar {
+  display: none;
+}
+
+body.started .app {
+  display: block;
+}
+
+body.started .taskbar {
+  display: flex;
+}
+
+body.started .welcome-screen {
+  display: none;
+}
+    </style>
+<section class="welcome-screen">
+  <div class="welcome-card">
+    <h1>What if?</h1>
+    <p class="welcome-copy">
+      Explore difficult questions, weigh different perspectives, and join
+      thoughtful debates with the community.
+    </p>
+   <a class="welcome-button" href="Sign up.html">Enter the debate →</a>
+
+  </div>
+</section>
+
+</body>
+</html>

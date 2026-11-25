@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile | WHAT IF?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --card: #17151f;
+      --surface: #211d2b;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3effa;
+      --muted: #a79fb4;
+      --purple: #a978ff;
+      --teal: #62d5d1;
+      --green: #7fe0b0;
+      --nav-h: 66px;
+      --nav-gap: max(16px, env(safe-area-inset-bottom));
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px 120px;
+      color: var(--text);
+      background: radial-gradient(ellipse at 50% 0, rgba(112, 75, 164, 0.16), transparent 48%), var(--bg);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { width: min(100%, 680px); margin: 0 auto; }
+    h1, h2, p { margin: 0; }
+    a { color: #c4a5ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+    /* Header */
+    .profile { position: relative; display: flex; flex-direction: column; align-items: center; padding: 8px 0 24px; text-align: center; }
+    .actions { position: absolute; top: 0; right: 0; display: flex; gap: 8px; }
+    .btn {
+      min-height: 38px; padding: 0 14px; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    }
+    .btn:hover { border-color: rgba(169, 120, 255, 0.5); }
+    .btn.primary { color: #241733; border: 0; font-weight: 800; background: linear-gradient(110deg, #d4a5ff, #8a5de3); }
+    .btn.icon { width: 38px; padding: 0; font-size: 18px; }
+    .avatar {
+      display: grid; place-items: center; width: 88px; height: 88px; margin-top: 28px;
+      color: #241733; font-size: 30px; font-weight: 800;
+      background: linear-gradient(135deg, #d4a5ff, #62d5d1);
+      border: 3px solid rgba(169, 120, 255, 0.72); border-radius: 50%;
+    }
+    .profile h1 { margin-top: 14px; font-size: 28px; letter-spacing: -0.04em; line-height: 1.15; }
+    .handle { margin-top: 4px; color: var(--purple); font-size: 14px; }
+    .bio { max-width: 46ch; margin-top: 12px; color: #c9c3d2; font-size: 15px; }
+    .meta { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .msg { min-height: 20px; margin-top: 8px; color: var(--green); font-size: 13px; }
+
+    /* Panels */
+    .panel { margin-bottom: 14px; padding: 18px; background: linear-gradient(145deg, #1d1a27, #15131c); border: 1px solid var(--border); border-radius: 14px; }
+    .panel h2 { font-size: 16px; }
+    .help { margin: 4px 0 14px; color: var(--muted); font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat { padding: 12px 8px; text-align: center; background: var(--surface); border-radius: 11px; }
+    .stat strong { display: block; font-size: 22px; letter-spacing: -0.03em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .bar { display: flex; height: 10px; overflow: hidden; border-radius: 99px; background: var(--surface); }
+    .bar span { height: 100%; }
+    .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin-top: 14px; }
+    .legend div { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+    .legend i { flex: 0 0 10px; height: 10px; border-radius: 50%; transform: translateY(1px); }
+    .legend small { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin: 22px 0 14px; overflow-x: auto; }
+    .tab {
+      flex: 0 0 auto; padding: 9px 15px; color: var(--muted); background: var(--card);
+      border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { color: #fff; background: rgba(169, 120, 255, 0.16); border-color: rgba(169, 120, 255, 0.5); }
+    .tab em { margin-left: 4px; color: var(--muted); font-style: normal; font-size: 12px; }
+    .list { display: grid; gap: 12px; }
+    .list[hidden] { display: none; }
+    .card { padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .card-top { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+    .badge { margin-right: 8px; padding: 2px 9px; color: #d4baff; background: rgba(169, 120, 255, 0.13); border-radius: 999px; font-weight: 600; }
+    .badge.hot { color: #ffd27a; background: rgba(245, 199, 107, 0.13); }
+    .card h2 { margin: 10px 0 6px; font-size: 17px; line-height: 1.35; }
+    .card p { color: #cfc9d8; font-size: 14px; }
+    .card blockquote { margin: 0; padding-left: 12px; color: #e6e1ee; border-left: 2px solid rgba(169, 120, 255, 0.5); }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .link-btn { padding: 2px 0; color: #c4a5ff; background: none; border: 0; cursor: pointer; font-size: 13px; }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Edit dialog */
+    dialog { width: min(92vw, 460px); padding: 22px; color: var(--text); background: #1b1824; border: 1px solid var(--border); border-radius: 14px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    dialog h2 { margin-bottom: 14px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 14px; font-weight: 700; }
+    .input { width: 100%; min-height: 44px; padding: 11px 12px; color: var(--text); background: #13111a; border: 1px solid var(--border); border-radius: 11px; font: inherit; }
+    textarea.input { min-height: 90px; resize: vertical; }
+    .input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(169, 120, 255, 0.18); }
+    .hint { color: var(--muted); font-size: 12px; text-align: right; }
+    .error { min-height: 18px; margin: -6px 0 10px; color: #f5a5b2; font-size: 13px; }
+    .row { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Taskbar */
+    body::after {
+      content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; pointer-events: none;
+      height: calc(var(--nav-h) + var(--nav-gap) + 28px);
+      background: linear-gradient(to top, var(--bg) calc(var(--nav-h) + var(--nav-gap)), transparent);
+    }
+    .taskbar {
+      position: fixed; z-index: 10; left: 50%; bottom: var(--nav-gap); transform: translateX(-50%);
+      display: flex; align-items: center; width: min(calc(100% - 24px), 560px); height: var(--nav-h); padding: 0 10px;
+      background: rgba(20, 18, 29, 0.96); border: 1px solid var(--border); border-radius: 21px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .taskbar a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; color: #aaa5b5; font-size: 11px; text-decoration: none; }
+    .taskbar a:hover, .taskbar a[aria-current] { color: #fff; }
+    .taskbar i { font-style: normal; font-size: 19px; line-height: 20px; }
+    .taskbar a.create {
+      flex: 0 0 48px; width: 48px; height: 48px; margin: -22px 8px 0; display: grid; place-items: center;
+      color: #fff; font-size: 27px; background: linear-gradient(145deg, #b687ff, #9256f4);
+      border-radius: 15px; box-shadow: 0 7px 20px rgba(151, 89, 255, 0.48);
+    }
+    @media (max-width: 480px) { body { padding: 26px 14px 120px; } .legend { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="profile" aria-label="Your profile">
+      <div class="actions">
+        <button class="btn" type="button" id="edit-open">Edit profile</button>
+        <button class="btn icon" type="button" id="share" aria-label="Share profile">↗</button>
+      </div>
+      <div class="avatar" id="avatar" aria-hidden="true">ML</div>
+      <h1 id="name">Maya Lin</h1>
+      <p class="handle">@mayalin</p>
+      <p class="bio" id="bio">Collector of impossible questions. I answer with whatever pops into my head first.</p>
+      <p class="meta">Joined Nov 2026</p>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="panel" aria-label="Your activity in numbers">
+      <h2>Your activity</h2>
+      <div class="stats">
+        <div class="stat"><strong>3</strong><span>Scenarios</span></div>
+        <div class="stat"><strong>318</strong><span>Answers</span></div>
+        <div class="stat"><strong>3.4k</strong><span>Reactions</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="How people react to your answers">
+      <h2>How people react to your answers</h2>
+      <p class="help">Based on 3,450 reactions across your answers.</p>
+      <div class="bar" role="img" aria-label="Relatable 34 percent, Funny 27 percent, Interesting 24 percent, Unexpected 15 percent">
+        <span style="width:34%;background:#f08ccc"></span>
+        <span style="width:27%;background:#f5c76b"></span>
+        <span style="width:24%;background:#68d9ed"></span>
+        <span style="width:15%;background:#a978ff"></span>
+      </div>
+      <div class="legend">
+        <div><i style="background:#f08ccc"></i>Relatable<small>34%</small></div>
+        <div><i style="background:#f5c76b"></i>Funny<small>27%</small></div>
+        <div><i style="background:#68d9ed"></i>Interesting<small>24%</small></div>
+        <div><i style="background:#a978ff"></i>Unexpected<small>15%</small></div>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Profile content">
+      <button class="tab" type="button" role="tab" id="tab-scenarios" aria-controls="panel-scenarios" aria-selected="true">My scenarios <em>3</em></button>
+      <button class="tab" type="button" role="tab" id="tab-answers" aria-controls="panel-answers" aria-selected="false">My answers <em>318</em></button>
+    </div>
+
+    <section class="list" id="panel-scenarios" role="tabpanel" aria-labelledby="tab-scenarios">
+      <article class="card">
+        <div class="card-top"><span><span class="badge hot">Trending</span>Time</span><span>4h ago</span></div>
+        <h2>You meet your future self exactly 20 years from now. What do you ask?</h2>
+        <div class="card-foot"><span>1,284 answers · 428 reactions</span><a href="#">View</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span><span class="badge">Mind</span></span><span>Yesterday</span></div>
+        <h2>You can erase one memory. Which one?</h2>
+        <div class="card-foot"><span>892 answers · 301 reactions</span><a href="#">View</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span><span class="badge">Chaotic</span></span><span>3 days ago</span></div>
+        <h2>What if every pigeon secretly worked for the government?</h2>
+        <div class="card-foot"><span>412 answers · 190 reactions</span><a href="#">View</a></div>
+      </article>
+    </section>
+
+    <section class="list" id="panel-answers" role="tabpanel" aria-labelledby="tab-answers" hidden>
+      <article class="card">
+        <div class="card-top"><span><span class="badge">Time</span></span><span>2 hours ago</span></div>
+        <h2><a href="#">You can visit one point in history for 24 hours. Where?</a></h2>
+        <blockquote>“I’d meet my grandfather when he was my age.”</blockquote>
+        <div class="card-foot"><span>86 reactions · mostly Relatable</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span><span class="badge">Chaotic</span></span><span>5 hours ago</span></div>
+        <h2><a href="#">What if every pigeon secretly worked for the government?</a></h2>
+        <blockquote>“I’d start leaving them tiny résumés.”</blockquote>
+        <div class="card-foot"><span>140 reactions · mostly Funny</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span><span class="badge">Future</span></span><span>Yesterday</span></div>
+        <h2><a href="#">What if humans could upload their memories?</a></h2>
+        <blockquote>“I’d keep the boring Tuesdays. Those are the ones I’d miss.”</blockquote>
+        <div class="card-foot"><span>57 reactions · mostly Unexpected</span></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="edit" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title">Edit profile</h2>
+      <div class="field">
+        <label for="edit-name">Display name</label>
+        <input class="input" id="edit-name" maxlength="24" required>
+      </div>
+      <div class="field">
+        <label for="edit-bio">Bio</label>
+        <textarea class="input" id="edit-bio" maxlength="160"></textarea>
+        <div class="hint" id="bio-count">0/160</div>
+      </div>
+      <p class="error" id="edit-error" role="alert"></p>
+      <div class="row">
+        <button class="btn" type="button" id="edit-cancel">Cancel</button>
+        <button class="btn primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="taskbar" aria-label="Main navigation">
+    <a href="index.html"><i aria-hidden="true">⌂</i>Home</a>
+    <a href="saved.html"><i aria-hidden="true">♡</i>Saved</a>
+    <a class="create" href="create_scenario.html" aria-label="Create scenario">+</a>
+    <a href="activity.html"><i aria-hidden="true">◷</i>Activity</a>
+    <a href="profile.html" aria-current="page"><i aria-hidden="true">♙</i>Profile</a>
+  </nav>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const nameEl = $("#name"), bioEl = $("#bio"), avatarEl = $("#avatar"), msg = $("#msg");
+    const dialog = $("#edit"), nameIn = $("#edit-name"), bioIn = $("#edit-bio"), err = $("#edit-error");
+    const KEY = "whatif-profile";
+
+    function flash(text) { msg.textContent = text; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.textContent = ""; }, 4000); }
+    function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"; }
+    function render(p) { nameEl.textContent = p.name; bioEl.textContent = p.bio; bioEl.hidden = !p.bio; avatarEl.textContent = initials(p.name); }
+
+    // Load a saved profile, if any
+    try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.name) render(saved); } catch {}
+
+    // Edit profile
+    function countBio() { $("#bio-count").textContent = `${bioIn.value.length}/160`; }
+    bioIn.addEventListener("input", countBio);
+    $("#edit-open").addEventListener("click", () => {
+      nameIn.value = nameEl.textContent; bioIn.value = bioEl.hidden ? "" : bioEl.textContent;
+      err.textContent = ""; countBio(); dialog.showModal(); nameIn.focus();
+    });
+    $("#edit-cancel").addEventListener("click", () => dialog.close());
+    $("#edit-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const profile = { name: nameIn.value.trim(), bio: bioIn.value.trim() };
+      if (!profile.name) { err.textContent = "Add a display name."; nameIn.focus(); return; }
+      try { localStorage.setItem(KEY, JSON.stringify(profile)); }
+      catch { err.textContent = "Couldn’t save in this browser. Check your storage settings."; return; }
+      render(profile); dialog.close(); flash("Profile updated.");
+    });
+
+    // Share
+    $("#share").addEventListener("click", async () => {
+      try {
+        if (navigator.share) { await navigator.share({ title: "My WHAT IF? profile", url: location.href }); return; }
+        await navigator.clipboard.writeText(location.href);
+        flash("Profile link copied.");
+      } catch (e) {
+        if (e.name !== "AbortError") flash("Couldn’t share. Copy the address from your browser instead.");
+      }
+    });
+
+    // Tabs
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    }));
+  </script>
+</body>
+</html>

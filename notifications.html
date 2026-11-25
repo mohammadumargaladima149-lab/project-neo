@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications | WHAT IF?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --card: #17151f;
+      --surface: #211d2b;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3effa;
+      --muted: #a79fb4;
+      --purple: #a978ff;
+      --nav-h: 66px;
+      --nav-gap: max(16px, env(safe-area-inset-bottom));
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; padding: 32px 16px 120px; color: var(--text);
+      background: radial-gradient(ellipse at 50% 0, rgba(112, 75, 164, 0.16), transparent 48%), var(--bg);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { width: min(100%, 680px); margin: 0 auto; }
+    h1, p { margin: 0; }
+    a { color: #d7b9ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .eyebrow { margin-bottom: 8px; color: var(--purple); font-size: 12px; font-weight: 700; letter-spacing: 0.13em; }
+    h1 { font-size: clamp(30px, 6vw, 40px); letter-spacing: -0.04em; line-height: 1.1; }
+    .subtitle { margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .mark-read { flex: 0 0 auto; padding: 9px 14px; color: #ded1f5; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .mark-read:hover:not(:disabled) { border-color: rgba(169, 120, 255, 0.5); }
+    .mark-read:disabled { opacity: 0.45; cursor: default; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; }
+    .tab { flex: 0 0 auto; padding: 9px 15px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+    .tab[aria-selected="true"] { color: #fff; background: rgba(169, 120, 255, 0.16); border-color: rgba(169, 120, 255, 0.5); }
+    .badge { margin-left: 6px; padding: 1px 7px; color: #241733; background: #d8c7ff; border-radius: 99px; font-size: 12px; font-weight: 800; }
+    .badge[hidden] { display: none; }
+
+    .list { overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .notification { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); cursor: default; }
+    .notification:last-child { border-bottom: 0; }
+    .notification[hidden] { display: none; }
+    .notification.unread { background: linear-gradient(90deg, rgba(200, 154, 255, 0.09), transparent 75%); }
+
+    .avatar { position: relative; flex: 0 0 40px; display: grid; place-items: center; width: 40px; height: 40px; color: #241733; font-size: 14px; font-weight: 800; border-radius: 50%; }
+    .a1 { background: linear-gradient(135deg, #d4a5ff, #8a5de3); }
+    .a2 { background: linear-gradient(135deg, #8dd9e6, #62d5d1); }
+    .a3 { background: linear-gradient(135deg, #f5c76b, #f08ccc); }
+    .a0 { background: var(--surface); color: var(--text); }
+    .type { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 19px; height: 19px; color: #fff; background: #3b2a5a; border: 2px solid var(--card); border-radius: 50%; font-size: 10px; font-weight: 400; }
+    .type.reaction { background: #5a2a46; }
+
+    .body { flex: 1; min-width: 0; }
+    .text { color: #d9d6e2; font-size: 14px; }
+    .text strong { color: #fff; font-weight: 650; }
+    .preview { margin-top: 8px; padding: 8px 12px; color: #cfc9d8; border-left: 2px solid rgba(169, 120, 255, 0.55); font-size: 13px; }
+    .result { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 12px; color: var(--muted); background: var(--surface); border-radius: 10px; font-size: 13px; }
+    .result .track { flex: 1; height: 7px; overflow: hidden; background: #34333e; border-radius: 99px; }
+    .result .track span { display: block; height: 100%; background: linear-gradient(90deg, #68d9ed, #a978ff); }
+    .meta { margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .unread-dot { flex: 0 0 8px; width: 8px; height: 8px; margin-top: 8px; background: var(--purple); border-radius: 50%; }
+
+    .empty { padding: 32px 20px; color: var(--muted); text-align: center; }
+    .empty[hidden] { display: none; }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+    body::after {
+      content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; pointer-events: none;
+      height: calc(var(--nav-h) + var(--nav-gap) + 28px);
+      background: linear-gradient(to top, var(--bg) calc(var(--nav-h) + var(--nav-gap)), transparent);
+    }
+    .taskbar {
+      position: fixed; z-index: 10; left: 50%; bottom: var(--nav-gap); transform: translateX(-50%);
+      display: flex; align-items: center; width: min(calc(100% - 24px), 560px); height: var(--nav-h); padding: 0 10px;
+      background: rgba(20, 18, 29, 0.96); border: 1px solid var(--border); border-radius: 21px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .taskbar a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; color: #aaa5b5; font-size: 11px; text-decoration: none; }
+    .taskbar a:hover { color: #fff; }
+    .taskbar i { font-style: normal; font-size: 19px; line-height: 20px; }
+    .taskbar a.create {
+      flex: 0 0 48px; width: 48px; height: 48px; margin: -22px 8px 0; display: grid; place-items: center;
+      color: #fff; font-size: 27px; background: linear-gradient(145deg, #b687ff, #9256f4);
+      border-radius: 15px; box-shadow: 0 7px 20px rgba(151, 89, 255, 0.48);
+    }
+    @media (max-width: 480px) { body { padding: 26px 12px 120px; } .notification { padding: 14px 12px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="eyebrow">STAY IN THE LOOP</p>
+        <h1>Notifications</h1>
+        <p class="subtitle">Reactions and new answers on your scenarios.</p>
+      </div>
+      <button class="mark-read" type="button" id="mark-read">Mark all as read</button>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Notification types">
+      <button class="tab" type="button" role="tab" data-filter="all" aria-selected="true" aria-controls="list">All <span class="badge" hidden></span></button>
+      <button class="tab" type="button" role="tab" data-filter="reaction" aria-selected="false" aria-controls="list">Reactions <span class="badge" hidden></span></button>
+      <button class="tab" type="button" role="tab" data-filter="answer" aria-selected="false" aria-controls="list">Answers <span class="badge" hidden></span></button>
+    </div>
+    <p class="sr" id="status" role="status" aria-live="polite"></p>
+
+    <section class="list" id="list" role="tabpanel" aria-label="Notifications">
+      <article class="notification unread" data-id="n1" data-type="reaction">
+        <div class="avatar a1" aria-hidden="true">JL<span class="type reaction">♥</span></div>
+        <div class="body">
+          <p class="text"><strong>Jordan Lee</strong> marked your answer <strong>Funny</strong> on <a href="#">What if every pigeon secretly worked for the government?</a></p>
+          <div class="preview">“I’d start leaving them tiny résumés.”</div>
+          <p class="meta">12 min ago · Chaotic</p>
+        </div>
+        <span class="unread-dot"><span class="sr">Unread</span></span>
+      </article>
+
+      <article class="notification unread" data-id="n2" data-type="answer">
+        <div class="avatar a2" aria-hidden="true">PN<span class="type">✎</span></div>
+        <div class="body">
+          <p class="text"><strong>Priya Nair</strong> answered your scenario <a href="#">You meet your future self exactly 20 years from now. What do you ask?</a></p>
+          <div class="preview">“I’d ask whether we ever stopped worrying about it.”</div>
+          <p class="meta">2 hours ago · Time</p>
+        </div>
+        <span class="unread-dot"><span class="sr">Unread</span></span>
+      </article>
+
+      <article class="notification unread" data-id="n3" data-type="answer">
+        <div class="avatar a0" aria-hidden="true">★<span class="type">✎</span></div>
+        <div class="body">
+          <p class="text"><strong>Your scenario reached 1,000 answers.</strong> See what everyone said on <a href="#">You can erase one memory. Which one?</a></p>
+          <div class="result"><span>Top reaction: Interesting</span><div class="track" aria-hidden="true"><span style="width:41%"></span></div><span>41%</span></div>
+          <p class="meta">3 hours ago · Mind</p>
+        </div>
+        <span class="unread-dot"><span class="sr">Unread</span></span>
+      </article>
+
+      <article class="notification" data-id="n4" data-type="reaction">
+        <div class="avatar a0" aria-hidden="true">27<span class="type reaction">♥</span></div>
+        <div class="body">
+          <p class="text"><strong>27 people reacted</strong> to your answer on <a href="#">You can visit one point in history for 24 hours. Where?</a> Most found it Relatable.</p>
+          <p class="meta">Yesterday · Time</p>
+        </div>
+      </article>
+
+      <article class="notification" data-id="n5" data-type="answer">
+        <div class="avatar a3" aria-hidden="true">AC<span class="type">✎</span></div>
+        <div class="body">
+          <p class="text"><strong>Amara Chen</strong> answered your scenario <a href="#">What if every pigeon secretly worked for the government?</a></p>
+          <p class="meta">Yesterday · Chaotic</p>
+        </div>
+      </article>
+
+      <div class="empty" id="empty" hidden><strong id="empty-title"></strong><span>Check back after more people answer your scenarios.</span></div>
+    </section>
+  </main>
+
+  <nav class="taskbar" aria-label="Main navigation">
+    <a href="index.html"><i aria-hidden="true">⌂</i>Home</a>
+    <a href="saved.html"><i aria-hidden="true">♡</i>Saved</a>
+    <a class="create" href="create_scenario.html" aria-label="Create scenario">+</a>
+    <a href="activity.html"><i aria-hidden="true">◷</i>Activity</a>
+    <a href="profile.html"><i aria-hidden="true">♙</i>Profile</a>
+  </nav>
+
+  <script>
+    const KEY = "whatif-read-notifications";
+    const items = [...document.querySelectorAll(".notification")];
+    const tabs = [...document.querySelectorAll(".tab")];
+    const markAll = document.getElementById("mark-read");
+    const empty = document.getElementById("empty");
+    let filter = "all";
+    let read = new Set();
+    try { read = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch {}
+
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch {} };
+    const matches = (el, f) => f === "all" || el.dataset.type === f;
+
+    function markRead(el) {
+      el.classList.remove("unread");
+      el.querySelector(".unread-dot")?.remove();
+      read.add(el.dataset.id);
+    }
+
+    function refresh() {
+      tabs.forEach((tab) => {
+        const n = items.filter((el) => matches(el, tab.dataset.filter) && el.classList.contains("unread")).length;
+        const badge = tab.querySelector(".badge");
+        badge.textContent = n; badge.hidden = n === 0;
+      });
+      const total = items.filter((el) => el.classList.contains("unread")).length;
+      markAll.disabled = total === 0;
+      document.getElementById("status").textContent = total ? `${total} unread` : "All caught up";
+
+      let shown = 0;
+      items.forEach((el) => { const show = matches(el, filter); el.hidden = !show; if (show) shown++; });
+      empty.hidden = shown !== 0;
+      document.getElementById("empty-title").textContent = filter === "reaction" ? "No reactions yet" : "No answers yet";
+    }
+
+    items.forEach((el) => {
+      if (read.has(el.dataset.id)) markRead(el);
+      el.addEventListener("click", () => { if (el.classList.contains("unread")) { markRead(el); save(); refresh(); } });
+    });
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      filter = tab.dataset.filter;
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      refresh();
+    }));
+
+    markAll.addEventListener("click", () => { items.forEach(markRead); save(); refresh(); });
+    refresh();
+  </script>
+</body>
+</html>

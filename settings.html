@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | WHAT IF?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --card: #17151f;
+      --surface: #211d2b;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3effa;
+      --muted: #a79fb4;
+      --purple: #a978ff;
+      --teal: #62d5d1;
+      --green: #7fe0b0;
+      --rose: #f5a5b2;
+      --nav-h: 66px;
+      --nav-gap: max(16px, env(safe-area-inset-bottom));
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh; margin: 0; padding: 32px 16px 120px; color: var(--text);
+      background: radial-gradient(ellipse at 50% 0, rgba(112, 75, 164, 0.16), transparent 48%), var(--bg);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { width: min(100%, 680px); margin: 0 auto; }
+    h1, h2, p { margin: 0; }
+    a { color: #c4a5ff; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+
+    .back-link { display: inline-block; margin-bottom: 24px; color: var(--teal); font-size: 14px; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .eyebrow { margin-bottom: 8px; color: var(--purple); font-size: 12px; font-weight: 700; letter-spacing: 0.13em; }
+    h1 { font-size: clamp(30px, 6vw, 40px); letter-spacing: -0.04em; line-height: 1.1; }
+    .subtitle { margin: 8px 0 8px; color: var(--muted); font-size: 14px; }
+    .status { min-height: 22px; margin-bottom: 10px; color: var(--green); font-size: 13px; }
+
+    .card { margin-bottom: 14px; overflow: hidden; background: linear-gradient(145deg, #1d1a27, #15131c); border: 1px solid var(--border); border-radius: 16px; }
+    .card-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
+    .card-head h2 { font-size: 17px; }
+    .card-head p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: 0; }
+    .view { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+    .copy { min-width: 0; }
+    .copy strong { display: block; font-size: 14px; font-weight: 650; }
+    .copy span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    label.row { cursor: pointer; }
+
+    .btn { flex: 0 0 auto; min-height: 38px; padding: 0 14px; color: #e2d4f7; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .btn:hover { border-color: rgba(169, 120, 255, 0.5); }
+    .btn.primary { color: #241733; border: 0; font-weight: 800; background: linear-gradient(110deg, #d4a5ff, #8a5de3); }
+    .btn.danger { color: var(--rose); background: rgba(245, 165, 178, 0.08); border-color: rgba(245, 165, 178, 0.35); }
+
+    .edit { display: grid; flex: 1; gap: 8px; }
+    .edit label { font-size: 14px; font-weight: 650; }
+    .input { width: 100%; min-height: 44px; padding: 10px 12px; background: #13111a; border: 1px solid var(--border); border-radius: 11px; }
+    .input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(169, 120, 255, 0.18); }
+    .error { min-height: 18px; color: var(--rose); font-size: 13px; }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .switch { position: relative; flex: 0 0 42px; width: 42px; height: 24px; margin: 0; appearance: none; background: #30303a; border: 1px solid #464451; border-radius: 99px; cursor: pointer; transition: background 160ms ease; }
+    .switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #d1ceda; border-radius: 50%; transition: transform 160ms ease; }
+    .switch:checked { background: linear-gradient(100deg, #a66bff, #52cfe6); border-color: transparent; }
+    .switch:checked::before { transform: translateX(18px); background: #fff; }
+    .danger-card { border-color: rgba(245, 165, 178, 0.3); }
+    .danger-card h2 { color: var(--rose); }
+
+    dialog { width: min(92vw, 440px); padding: 22px; color: var(--text); background: #1b1824; border: 1px solid var(--border); border-radius: 14px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    dialog h2 { margin-bottom: 8px; font-size: 18px; }
+    dialog p { margin-bottom: 16px; color: #cfc9d8; font-size: 14px; }
+
+    body::after {
+      content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; pointer-events: none;
+      height: calc(var(--nav-h) + var(--nav-gap) + 28px);
+      background: linear-gradient(to top, var(--bg) calc(var(--nav-h) + var(--nav-gap)), transparent);
+    }
+    .taskbar {
+      position: fixed; z-index: 10; left: 50%; bottom: var(--nav-gap); transform: translateX(-50%);
+      display: flex; align-items: center; width: min(calc(100% - 24px), 560px); height: var(--nav-h); padding: 0 10px;
+      background: rgba(20, 18, 29, 0.96); border: 1px solid var(--border); border-radius: 21px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .taskbar a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; color: #aaa5b5; font-size: 11px; text-decoration: none; }
+    .taskbar a:hover, .taskbar a[aria-current] { color: #fff; }
+    .taskbar i { font-style: normal; font-size: 19px; line-height: 20px; }
+    .taskbar a.create {
+      flex: 0 0 48px; width: 48px; height: 48px; margin: -22px 8px 0; display: grid; place-items: center;
+      color: #fff; font-size: 27px; background: linear-gradient(145deg, #b687ff, #9256f4);
+      border-radius: 15px; box-shadow: 0 7px 20px rgba(151, 89, 255, 0.48);
+    }
+    @media (max-width: 480px) { body { padding: 26px 12px 120px; } .row { padding: 12px 14px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <a class="back-link" href="profile.html">← Back to profile</a>
+    <p class="eyebrow">YOUR ACCOUNT</p>
+    <h1>Settings</h1>
+    <p class="subtitle">Manage your name, privacy, and notifications.</p>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="card" aria-labelledby="h-account">
+      <div class="card-head"><h2 id="h-account">Account</h2><p>Your name and sign-in details.</p></div>
+      <div id="account-rows"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-privacy">
+      <div class="card-head"><h2 id="h-privacy">Privacy</h2><p>Choose how you appear and how people can respond.</p></div>
+      <label class="row"><span class="copy"><strong>Show my name on answers</strong><span>When this is off, your answers appear as Anonymous.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="showName"></label>
+      <label class="row"><span class="copy"><strong>Allow reactions on my answers</strong><span>Let people mark your answers Funny, Relatable, Interesting, or Unexpected.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="reactions"></label>
+    </section>
+
+    <section class="card" aria-labelledby="h-notif">
+      <div class="card-head"><h2 id="h-notif">Notifications</h2><p>Pick which updates you’d like to receive.</p></div>
+      <label class="row"><span class="copy"><strong>Reactions</strong><span>When people react to your answers.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="nReactions"></label>
+      <label class="row"><span class="copy"><strong>New answers</strong><span>When people answer your scenarios.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="nAnswers"></label>
+      <label class="row"><span class="copy"><strong>Weekly highlights</strong><span>New scenarios in the categories you picked.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="weekly"></label>
+      <label class="row"><span class="copy"><strong>Product updates</strong><span>News about new features and improvements.</span></span>
+        <input class="switch" type="checkbox" role="switch" data-pref="product"></label>
+    </section>
+
+    <section class="card danger-card" aria-labelledby="h-data">
+      <div class="card-head"><h2 id="h-data">Your data</h2><p>Control what’s stored in this browser.</p></div>
+      <div class="row">
+        <div class="copy"><strong>Delete data on this device</strong><span>Removes your profile edits, saved scenarios, read notifications, and these settings from this browser.</span></div>
+        <button class="btn danger" type="button" id="clear-open">Delete</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete data on this device?</h2>
+    <p>This can’t be undone. Your settings will return to their defaults.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="clear-cancel">Cancel</button>
+      <button class="btn danger" type="button" id="clear-confirm">Delete data</button>
+    </div>
+  </dialog>
+
+  <nav class="taskbar" aria-label="Main navigation">
+    <a href="index.html"><i aria-hidden="true">⌂</i>Home</a>
+    <a href="saved.html"><i aria-hidden="true">♡</i>Saved</a>
+    <a class="create" href="create_scenario.html" aria-label="Create scenario">+</a>
+    <a href="activity.html"><i aria-hidden="true">◷</i>Activity</a>
+    <a href="profile.html" aria-current="page"><i aria-hidden="true">♙</i>Profile</a>
+  </nav>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const KEYS = { profile: "whatif-profile", account: "whatif-account", prefs: "whatif-settings" };
+    const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || "{}") }; } catch { return d; } };
+    const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+    let profile = load(KEYS.profile, { name: "Maya Lin", bio: "Collector of impossible questions. I answer with whatever pops into my head first." });
+    let account = load(KEYS.account, { username: "mayalin", email: "maya@example.com" });
+    let prefs = load(KEYS.prefs, { showName: true, reactions: true, nReactions: true, nAnswers: true, weekly: true, product: false });
+
+    const status = $("#status");
+    function flash(text) { status.textContent = text; clearTimeout(flash.t); flash.t = setTimeout(() => { status.textContent = ""; }, 3500); }
+
+    // Account rows (display name, username, email) with inline editing
+    const FIELDS = [
+      { key: "name", label: "Display name", max: 24, type: "text", get: () => profile.name, show: (v) => v,
+        check: (v) => v ? "" : "Add a display name.",
+        set: (v) => { profile = { ...profile, name: v }; return store(KEYS.profile, profile); } },
+      { key: "username", label: "Username", max: 20, type: "text", get: () => account.username, show: (v) => `@${v}`,
+        check: (v) => /^[a-z0-9_]{3,20}$/i.test(v) ? "" : "Use 3 to 20 letters, numbers, or underscores.",
+        set: (v) => { account = { ...account, username: v }; return store(KEYS.account, account); } },
+      { key: "email", label: "Email address", max: 120, type: "email", get: () => account.email, show: (v) => v,
+        check: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Enter a valid email address.",
+        set: (v) => { account = { ...account, email: v }; return store(KEYS.account, account); } }
+    ];
+
+    function buildRow(f) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<div class="view"><div class="copy"><strong></strong><span></span></div><button class="btn" type="button">Edit</button></div>
+        <form class="edit" hidden novalidate><label for="f-${f.key}"></label><input class="input" id="f-${f.key}" type="${f.type}" maxlength="${f.max}">
+        <p class="error" role="alert"></p><div class="actions"><button class="btn" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`;
+      const view = row.querySelector(".view"), form = row.querySelector("form");
+      const value = view.querySelector("span"), input = form.querySelector("input"), err = form.querySelector(".error");
+      const editBtn = view.querySelector("button");
+      view.querySelector("strong").textContent = f.label;
+      form.querySelector("label").textContent = f.label;
+      editBtn.setAttribute("aria-label", `Edit ${f.label.toLowerCase()}`);
+      value.textContent = f.show(f.get());
+
+      const close = () => { form.hidden = true; view.hidden = false; editBtn.focus(); };
+      editBtn.addEventListener("click", () => { input.value = f.get(); err.textContent = ""; view.hidden = true; form.hidden = false; input.focus(); });
+      form.querySelector(".actions .btn").addEventListener("click", close);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = input.value.trim(), problem = f.check(v);
+        if (problem) { err.textContent = problem; input.focus(); return; }
+        if (!f.set(v)) { err.textContent = "Couldn’t save in this browser. Check your storage settings."; return; }
+        value.textContent = f.show(v); close(); flash(`${f.label} saved on this device.`);
+      });
+      return row;
+    }
+    $("#account-rows").replaceChildren(...FIELDS.map(buildRow));
+
+    // Toggles save as soon as they change
+    document.querySelectorAll("[data-pref]").forEach((box) => {
+      box.checked = !!prefs[box.dataset.pref];
+      box.addEventListener("change", () => {
+        prefs = { ...prefs, [box.dataset.pref]: box.checked };
+        if (store(KEYS.prefs, prefs)) flash("Setting saved on this device.");
+        else { box.checked = !box.checked; flash("Couldn’t save that setting. Check your browser storage."); }
+      });
+    });
+
+    // Delete local data
+    const dialog = $("#confirm");
+    $("#clear-open").addEventListener("click", () => dialog.showModal());
+    $("#clear-cancel").addEventListener("click", () => dialog.close());
+    $("#clear-confirm").addEventListener("click", () => {
+      try { [...Object.values(KEYS), "whatif-scenarios", "whatif-read-notifications"].forEach((k) => localStorage.removeItem(k)); } catch {}
+      location.reload();
+    });
+  </script>
+</body>
+</html>

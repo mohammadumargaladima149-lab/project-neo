@@ -1,0 +1,936 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0b13" />
+  <title>Feed — WHAT IF</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --panel: #191621;
+      --border: #302b3b;
+      --text: #f3effa;
+      --muted: #a19aad;
+      --purple: #b78aff;
+      --teal: #62d5d1;
+      --pink: #f0a4bb;
+
+      /* taskbar geometry (shared by the bar, the fade and the page padding) */
+      --nav-h: 76px;
+      --nav-bottom: max(20px, env(safe-area-inset-bottom));
+      --nav-fade: 40px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 38px 5vw calc(var(--nav-bottom) + var(--nav-h) + var(--nav-fade) + 24px);
+      background:
+        radial-gradient(ellipse at 50% 0%, #21172e 0, transparent 46%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    /* Content fades out before it reaches the taskbar */
+    body::after {
+      position: fixed;
+      z-index: 9;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: calc(var(--nav-bottom) + var(--nav-h) + var(--nav-fade));
+      background: linear-gradient(
+        to top,
+        var(--bg) 0,
+        var(--bg) calc(var(--nav-bottom) + var(--nav-h)),
+        transparent 100%
+      );
+      content: "";
+      pointer-events: none;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .topline,
+    .card-top,
+    .section-head,
+    .meta-row,
+    .vote-row,
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topline {
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #bba4df;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 38px);
+      letter-spacing: -0.04em;
+    }
+
+    .online {
+      color: var(--teal);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .topic-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #17141e;
+      padding: 10px 17px;
+      color: #c9c2d4;
+      font-size: 13px;
+    }
+
+    .chip.active {
+      border-color: transparent;
+      background: linear-gradient(135deg, #c69aff, #9163dc);
+      color: #21152f;
+      box-shadow: 0 0 22px #a66af44a;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      align-items: start;
+      gap: 24px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: linear-gradient(145deg, #211d2b, #17141e 80%);
+      box-shadow: 0 14px 40px #0005;
+    }
+
+    .dilemma {
+      padding: clamp(20px, 2.5vw, 32px);
+      outline: 1px solid #9e6ee955;
+      box-shadow: 0 0 0 3px #a46cf31b, 0 14px 40px #0006;
+    }
+
+    .meta-row {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag {
+      border: 1px solid #65527c;
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: #d6c3f3;
+      font-size: 11px;
+    }
+
+    .timer {
+      color: var(--pink);
+      font-size: 12px;
+    }
+
+    .bookmark,
+    .icon-button {
+      border: 0;
+      background: transparent;
+      color: #c9c2d4;
+      font-size: 19px;
+    }
+
+    .dilemma h2,
+    .inquiry h3 {
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+    }
+
+    .dilemma h2 {
+      max-width: 760px;
+      font-size: clamp(22px, 2.4vw, 32px);
+    }
+
+    .description {
+      margin: 12px 0 17px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .stance {
+      margin: 0 0 18px;
+      color: #d8d1e2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .stance strong {
+      color: var(--purple);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stats .consensus {
+      color: var(--pink);
+      text-align: right;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0 17px;
+    }
+
+    .option {
+      width: 100%;
+      min-height: 72px;
+      border: 1px solid #393346;
+      border-radius: 12px;
+      background: #17141e;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .option small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--purple);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .option span {
+      font-size: 14px;
+    }
+
+    .option.selected {
+      border-color: var(--purple);
+      background: #292239;
+    }
+
+    .card-footer {
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .curator {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid #57486d;
+      border-radius: 50%;
+      background: #30273c;
+      font-size: 15px;
+    }
+
+    .debate-button {
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d2a6ff, #a976ed);
+      padding: 11px 18px;
+      color: #21152f;
+      font-weight: 700;
+      box-shadow: 0 0 18px #b276ff55;
+    }
+
+    .section-head {
+      margin-bottom: 17px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .count {
+      margin-left: 7px;
+      border-radius: 999px;
+      background: #2b2437;
+      padding: 4px 8px;
+      color: #d8c2fa;
+      font-size: 11px;
+      vertical-align: middle;
+    }
+
+    .sort {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .inquiry {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #17141e;
+      padding: 17px;
+    }
+
+    .inquiry + .inquiry {
+      margin-top: 13px;
+    }
+
+    .inquiry[hidden] {
+      display: none;
+    }
+
+    .inquiry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .label {
+      border-radius: 999px;
+      background: #24202d;
+      padding: 5px 8px;
+      color: var(--teal);
+      font-size: 10px;
+    }
+
+    .label.urgent {
+      color: var(--pink);
+    }
+
+    .inquiry h3 {
+      font-size: clamp(16px, 1.5vw, 20px);
+    }
+
+    .inquiry p {
+      margin: 9px 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .vote-row {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+      font-size: 12px;
+    }
+
+    .vote-row + .vote-row {
+      border-top-color: #292532;
+    }
+
+    .vote-row .percent {
+      color: var(--teal);
+    }
+
+    .view-link {
+      border: 0;
+      background: transparent;
+      color: #d1adff;
+      font-size: 12px;
+    }
+
+    /* ---------- Floating glass taskbar ---------- */
+    .taskbar {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: var(--nav-bottom);
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      width: min(calc(100% - 32px), 560px);
+      height: var(--nav-h);
+      margin: 0 auto;
+      padding: 0 14px;
+      background: rgba(20, 18, 29, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 21px;
+      box-shadow:
+        0 14px 38px rgba(0, 0, 0, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .task {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 52px;
+      color: #a99fb8;
+      font-size: 11px;
+      text-decoration: none;
+      transition: color 160ms ease, transform 160ms ease;
+    }
+
+    .task:hover {
+      color: var(--text);
+    }
+
+    .task .symbol {
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .task.active {
+      color: #d5b3ff;
+    }
+
+    .task.add {
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      min-width: 0;
+      margin-top: -17px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 2px solid #17151f;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #b68aff, #8154df);
+      box-shadow: 0 4px 12px rgba(128, 84, 223, 0.5);
+      color: #fff;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .task.add:hover {
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ---------- Interaction ---------- */
+    button,
+    .vote-row {
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    button:hover {
+      filter: brightness(1.12);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    .vote-row:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 3px;
+    }
+
+    .bookmark.is-saved,
+    .icon-button.is-saved {
+      color: var(--pink);
+    }
+
+    .vote-row[role="button"] {
+      cursor: pointer;
+    }
+
+    .vote-row.selected {
+      border-radius: 8px;
+      background: #292239;
+      color: var(--purple);
+    }
+
+    /* Small confirmation message (replaces alert popups) */
+    .toast {
+      position: fixed;
+      z-index: 11;
+      left: 50%;
+      bottom: calc(var(--nav-bottom) + var(--nav-h) + 18px);
+      transform: translate(-50%, 8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #211d2b;
+      padding: 10px 16px;
+      color: var(--text);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 760px) {
+      body {
+        padding-top: 26px;
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .topline {
+        align-items: flex-start;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 430px) {
+      :root {
+        --nav-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+
+      .online {
+        font-size: 11px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="topline">
+      <div>
+        <p class="eyebrow">WHAT IF</p>
+        <h1>Debate the dilemma.</h1>
+      </div>
+      <div class="online">● 1,248 Debating Now</div>
+    </header>
+
+    <nav class="topic-tabs" aria-label="Topics">
+      <button class="chip active" type="button" data-filter="trending" aria-pressed="true">◉ Trending</button>
+      <button class="chip" type="button" data-filter="moral" aria-pressed="false">⚖ Moral Dilemmas</button>
+      <button class="chip" type="button" data-filter="workplace" aria-pressed="false">☕ Workplace</button>
+    </nav>
+
+    <div class="content-grid">
+      <section class="card dilemma" id="daily-104" data-id="daily-104" data-tag="Daily Dilemma #104">
+        <div class="card-top">
+          <div class="meta-row">
+            <span class="tag">DAILY DILEMMA #104</span>
+            <span class="timer">◷ 3h left</span>
+          </div>
+          <button class="bookmark" type="button" aria-label="Bookmark">♡</button>
+        </div>
+
+        <h2>The Automated Layoff: Would you deploy AI knowing it will displace your own team?</h2>
+        <p class="description">
+          Leadership promises 400% efficiency gains and board-level praise, but you personally hired all 14…
+        </p>
+        <p class="stance">
+          <strong>● Stance A:</strong> Deploy Model &nbsp;
+          <strong>● Stance B:</strong> Sabotage / Refuse (42%)
+        </p>
+
+        <div class="stats">
+          <span>9,420 votes logged</span>
+          <span class="consensus">Polarized consensus</span>
+        </div>
+
+        <div class="options" role="group" aria-label="Choose your option">
+          <button class="option" type="button" aria-pressed="false">
+            <small>OPTION A</small>
+            <span>Deploy as ordered</span>
+          </button>
+          <button class="option" type="button" aria-pressed="false">
+            <small>OPTION B</small>
+            <span>Refuse execution</span>
+          </button>
+        </div>
+
+        <div class="card-footer">
+          <div class="curator">
+            <span class="avatar" aria-hidden="true">👩🏻</span>
+            <span>Curated by Dr. M. Vance<br />Ethics Director • SynthSys</span>
+          </div>
+          <button class="debate-button" type="button">Deliberate →</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Active Inquiries <span class="count" id="inquiry-count">3 New</span></h2>
+          <button class="sort" type="button">Chronological⌄</button>
+        </div>
+
+        <article class="card inquiry" id="inquiry-nda" data-id="inquiry-nda" data-tag="#Ethics" data-topic="moral">
+          <div class="inquiry-top">
+            <div class="labels">
+              <span class="label">#Ethics</span>
+              <span class="label urgent">High Consequence</span>
+            </div>
+            <div>
+              <button class="icon-button" type="button" aria-label="Share">↗</button>
+              <button class="icon-button" type="button" aria-label="Bookmark">♡</button>
+            </div>
+          </div>
+
+          <h3>The NDA vs The Whistleblower: You find a critical flaw in medical firmware…</h3>
+          <p>
+            Pacemaker telemetry reveals a 0.3% fatal desync bug. Reporting public breach violates a 7-figure NDA with instant personal insolvency.
+          </p>
+
+          <div class="vote-row">
+            <span>◉ Disclose immediately to press</span>
+            <span class="percent">47%</span>
+          </div>
+          <div class="vote-row">
+            <span>◉ Escalate strictly internally</span>
+            <span class="percent">33%</span>
+          </div>
+
+          <div class="card-footer">
+            <span>▣ 1.4k arguments &nbsp; ▣ 3.1k voted</span>
+            <button class="view-link" type="button">View Stances ›</button>
+          </div>
+        </article>
+
+        <article class="card inquiry" id="inquiry-promotion" data-id="inquiry-promotion" data-tag="#Workplace" data-topic="workplace">
+          <div class="inquiry-top">
+            <div class="labels">
+              <span class="label">#Workplace</span>
+              <span class="label urgent">High Consequence</span>
+            </div>
+            <div>
+              <button class="icon-button" type="button" aria-label="Share">↗</button>
+              <button class="icon-button" type="button" aria-label="Bookmark">♡</button>
+            </div>
+          </div>
+
+          <h3>The Promotion Dilemma: Should you accept a promotion that requires moving your family?</h3>
+          <p>
+            The role is a major career opportunity, but relocating would take your family away from their support network.
+          </p>
+
+          <div class="vote-row">
+            <span>◉ Accept the promotion and relocate</span>
+            <span class="percent">54%</span>
+          </div>
+          <div class="vote-row">
+            <span>◉ Decline and stay near family</span>
+            <span class="percent">46%</span>
+          </div>
+
+          <div class="card-footer">
+            <span>▣ 862 arguments &nbsp; ▣ 2.2k voted</span>
+            <button class="view-link" type="button">View Stances ›</button>
+          </div>
+        </article>
+
+        <article class="card inquiry" id="inquiry-privacy" data-id="inquiry-privacy" data-tag="#Technology" data-topic="moral">
+          <div class="inquiry-top">
+            <div class="labels">
+              <span class="label">#Technology</span>
+              <span class="label urgent">Ethical Question</span>
+            </div>
+            <div>
+              <button class="icon-button" type="button" aria-label="Share">↗</button>
+              <button class="icon-button" type="button" aria-label="Bookmark">♡</button>
+            </div>
+          </div>
+
+          <h3>The Privacy Trade-Off: Would you use a free app that collects your location data?</h3>
+          <p>
+            The app offers useful services at no cost, but its terms allow location data to be shared with advertisers.
+          </p>
+
+          <div class="vote-row">
+            <span>◉ Use the app and accept the data sharing</span>
+            <span class="percent">38%</span>
+          </div>
+          <div class="vote-row">
+            <span>◉ Skip the app to protect your location</span>
+            <span class="percent">62%</span>
+          </div>
+
+          <div class="card-footer">
+            <span>▣ 1.1k arguments &nbsp; ▣ 2.8k voted</span>
+            <button class="view-link" type="button">View Stances ›</button>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <nav class="taskbar" aria-label="Main navigation">
+    <a class="task active" href="Feed.html" aria-current="page"><span class="symbol" aria-hidden="true">⌂</span>Home</a>
+    <a class="task" href="saved.html"><span class="symbol" aria-hidden="true">♡</span>Saved</a>
+    <a class="task add" href="create_scenario.html" aria-label="Create a dilemma">＋</a>
+    <a class="task" href="activity.html"><span class="symbol" aria-hidden="true">◉</span>Activity</a>
+    <a class="task" href="profile.html"><span class="symbol" aria-hidden="true">♙</span>Profile</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    // Topic tabs: mark the clicked topic active and filter the inquiries.
+    const inquiries = document.querySelectorAll(".inquiry");
+    const countBadge = document.getElementById("inquiry-count");
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((item) => {
+          const isActive = item === chip;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+
+        const filter = chip.dataset.filter;
+        let visible = 0;
+        inquiries.forEach((inquiry) => {
+          const show = filter === "trending" || inquiry.dataset.topic === filter;
+          inquiry.hidden = !show;
+          if (show) visible += 1;
+        });
+        countBadge.textContent = `${visible} New`;
+      });
+    });
+
+    // Bookmarks: saved items are kept in this browser and shown on saved.html.
+    const SAVED_KEY = "whatif.saved";
+
+    function readSaved() {
+      try {
+        const value = JSON.parse(localStorage.getItem(SAVED_KEY));
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function writeSaved(items) {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(items));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function setBookmarkState(button, isSaved) {
+      button.setAttribute("aria-pressed", String(isSaved));
+      button.classList.toggle("is-saved", isSaved);
+      button.title = isSaved ? "Remove bookmark" : "Save";
+    }
+
+    const bookmarkButtons = document.querySelectorAll(".bookmark, .icon-button[aria-label='Bookmark']");
+
+    // Show which dilemmas are already saved.
+    const savedIds = new Set(readSaved().map((item) => item.id));
+    bookmarkButtons.forEach((button) => {
+      const card = button.closest("[data-id]");
+      setBookmarkState(button, savedIds.has(card.dataset.id));
+    });
+
+    bookmarkButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const card = button.closest("[data-id]");
+        const id = card.dataset.id;
+        const items = readSaved();
+        const isSaved = items.some((item) => item.id === id);
+        let next;
+
+        if (isSaved) {
+          next = items.filter((item) => item.id !== id);
+        } else {
+          const summary = (card.querySelector(".description") || card.querySelector("p"))
+            .textContent.trim();
+          next = [...items, {
+            id,
+            tag: card.dataset.tag,
+            title: card.querySelector("h2, h3").textContent.trim(),
+            summary,
+            savedAt: Date.now()
+          }];
+        }
+
+        if (!writeSaved(next)) {
+          showToast("Couldn’t save. Browser storage is unavailable.");
+          return;
+        }
+
+        // Keep the same dilemma's bookmark buttons in step.
+        card.querySelectorAll(".bookmark, .icon-button[aria-label='Bookmark']")
+          .forEach((item) => setBookmarkState(item, !isSaved));
+        showToast(isSaved ? "Removed from saved" : "Saved");
+      });
+    });
+
+    // Dilemma options: pick one of the two options.
+    const optionButtons = document.querySelectorAll(".option");
+    optionButtons.forEach((option) => {
+      option.addEventListener("click", () => {
+        optionButtons.forEach((item) => {
+          const isChosen = item === option;
+          item.classList.toggle("selected", isChosen);
+          item.setAttribute("aria-pressed", String(isChosen));
+        });
+      });
+    });
+
+    // Voting: select one choice per inquiry (other cards are not affected).
+    document.querySelectorAll(".vote-row").forEach((row) => {
+      row.setAttribute("role", "button");
+      row.setAttribute("tabindex", "0");
+      row.setAttribute("aria-pressed", "false");
+
+      const selectVote = () => {
+        row.closest(".inquiry").querySelectorAll(".vote-row").forEach((item) => {
+          const isChosen = item === row;
+          item.classList.toggle("selected", isChosen);
+          item.setAttribute("aria-pressed", String(isChosen));
+        });
+      };
+
+      row.addEventListener("click", selectVote);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectVote();
+        }
+      });
+    });
+
+    // Sort button: toggle the displayed sort label.
+    const sortButton = document.querySelector(".sort");
+    sortButton?.addEventListener("click", () => {
+      const isChronological = sortButton.textContent.includes("Chronological");
+      sortButton.textContent = isChronological ? "Popular⌄" : "Chronological⌄";
+    });
+
+    // Share: share the inquiry the button belongs to.
+    document.querySelectorAll(".icon-button[aria-label='Share']")
+      .forEach((button) => {
+        button.addEventListener("click", async () => {
+          const shareData = {
+            title: button.closest(".inquiry").querySelector("h3").textContent.trim(),
+            text: "Take a look at this active inquiry.",
+            url: window.location.href
+          };
+
+          try {
+            if (navigator.share) {
+              await navigator.share(shareData);
+            } else {
+              await navigator.clipboard.writeText(shareData.url);
+              showToast("Link copied");
+            }
+          } catch (error) {
+            if (error.name !== "AbortError") {
+              showToast("Unable to share this link");
+            }
+          }
+        });
+      });
+
+    // Deliberate: jump to the first visible inquiry.
+    document.querySelector(".debate-button")?.addEventListener("click", () => {
+      document.querySelector(".inquiry:not([hidden])")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+
+    // View Stances: bring that inquiry's choices into view.
+    document.querySelectorAll(".view-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        link.closest(".inquiry").querySelector(".vote-row")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+

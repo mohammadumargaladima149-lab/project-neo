@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create a scenario | WHAT IF?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --surface: #211d2b;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3effa;
+      --muted: #a79fb4;
+      --purple: #a978ff;
+      --green: #7fe0b0;
+      --red: #f5a5b2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px 120px;
+      color: var(--text);
+      background: radial-gradient(ellipse at 50% 0, rgba(112, 75, 164, 0.16), transparent 48%), var(--bg);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { width: min(100%, 680px); margin: 0 auto; }
+    h1 { margin: 0; font-size: clamp(30px, 6vw, 40px); letter-spacing: -0.04em; line-height: 1.1; }
+    a { color: #c4a5ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+    .eyebrow { margin: 0 0 8px; color: var(--purple); font-size: 12px; font-weight: 700; letter-spacing: 0.13em; }
+    .subtitle { margin: 8px 0 24px; color: var(--muted); font-size: 14px; }
+
+    form {
+      padding: 20px;
+      background: linear-gradient(145deg, #1d1a27, #15131c);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .field { display: grid; gap: 6px; margin-bottom: 16px; }
+    label, legend { font-size: 14px; font-weight: 700; }
+    .opt { color: var(--muted); font-weight: 400; }
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      color: var(--text);
+      background: #13111a;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font: inherit;
+    }
+    textarea.input { min-height: 96px; resize: vertical; }
+    .input::placeholder { color: #8a8398; }
+    .input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(169, 120, 255, 0.18); }
+    .hint { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+
+    fieldset { margin: 0 0 16px; padding: 14px 14px 2px; border: 1px solid var(--border); border-radius: 13px; }
+    legend { padding: 0 6px; }
+    fieldset .hint { margin: -4px 0 14px; }
+
+    .note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      color: #241733;
+      background: linear-gradient(110deg, #d4a5ff, #8a5de3);
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .msg { min-height: 20px; margin: 12px 0 0; color: var(--green); font-size: 13px; }
+    .msg.error { color: var(--red); }
+
+    .taskbar {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      width: min(calc(100% - 24px), 560px);
+      height: 66px;
+      padding: 0 10px;
+      background: rgba(20, 18, 29, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 21px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .taskbar a {
+      display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; height: 100%; color: #aaa5b5; font-size: 11px; text-decoration: none;
+    }
+    .taskbar a:hover, .taskbar a[aria-current] { color: #fff; }
+    .taskbar i { font-style: normal; font-size: 19px; line-height: 20px; }
+    .taskbar a.create {
+      flex: 0 0 48px; width: 48px; height: 48px; margin: -22px 8px 0;
+      display: grid; place-items: center; color: #fff; font-size: 27px;
+      background: linear-gradient(145deg, #b687ff, #9256f4);
+      border-radius: 15px; box-shadow: 0 7px 20px rgba(151, 89, 255, 0.48);
+    }
+    /* Content fades out and is hidden below the top edge of the taskbar */
+    :root { --nav-h: 66px; --nav-gap: max(16px, env(safe-area-inset-bottom)); }
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 5;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + var(--nav-gap) + 28px);
+      background: linear-gradient(to top, var(--bg) calc(var(--nav-h) + var(--nav-gap)), transparent);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <p class="eyebrow">START A CONVERSATION</p>
+    <h1>Create a scenario</h1>
+    <p class="subtitle">Ask a what-if question and see how people think it through.</p>
+
+    <form id="scenario-form" autocomplete="off">
+      <div class="field">
+        <label for="question">Your scenario</label>
+        <textarea class="input" id="question" maxlength="180" placeholder="What if you could meet your future self? What would you ask?" required></textarea>
+        <div class="hint"><span>Make it clear, interesting, and fair.</span><span id="question-count">0/180</span></div>
+      </div>
+
+      <div class="field">
+        <label for="description">Add context <span class="opt">(optional)</span></label>
+        <textarea class="input" id="description" maxlength="300" placeholder="Add a little detail to help people imagine the situation…"></textarea>
+        <div class="hint"><span></span><span id="description-count">0/300</span></div>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select class="input" id="category" required>
+          <option value="" disabled selected>Choose a category</option>
+          <option>Impossible</option><option>Mind</option><option>Life</option><option>Chaotic</option>
+          <option>Society</option><option>Future</option><option>Time</option><option>Unknown</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Answer choices <span class="opt">(optional)</span></legend>
+        <p class="hint">Leave both empty and people will answer in their own words.</p>
+        <div class="field">
+          <label for="choice-one">Choice one</label>
+          <input class="input" id="choice-one" type="text" maxlength="60" placeholder="For example: Know when">
+        </div>
+        <div class="field">
+          <label for="choice-two">Choice two</label>
+          <input class="input" id="choice-two" type="text" maxlength="60" placeholder="For example: Know how">
+        </div>
+      </fieldset>
+
+      <p class="note">Keep it respectful. Scenarios should invite discussion, not target people. See the <a href="community_guide.html">community guidelines</a>.</p>
+      <button class="btn" type="submit">Publish scenario</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </main>
+
+  <nav class="taskbar" aria-label="Main navigation">
+    <a href="index.html"><i aria-hidden="true">⌂</i>Home</a>
+    <a href="saved.html"><i aria-hidden="true">♡</i>Saved</a>
+    <a class="create" href="create_scenario.html" aria-label="Create scenario" aria-current="page">+</a>
+    <a href="activity.html"><i aria-hidden="true">◷</i>Activity</a>
+    <a href="profile.html"><i aria-hidden="true">♙</i>Profile</a>
+  </nav>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const form = $("#scenario-form"), msg = $("#msg");
+    const val = (s) => $(s).value.trim();
+
+    function bindCounter(fieldId, max) {
+      const field = $(fieldId), out = $(`${fieldId}-count`);
+      field.addEventListener("input", () => { out.textContent = `${field.value.length}/${max}`; });
+    }
+    bindCounter("#question", 180);
+    bindCounter("#description", 300);
+
+    function show(text, isError) {
+      msg.textContent = text;
+      msg.classList.toggle("error", isError);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const choices = [val("#choice-one"), val("#choice-two")].filter(Boolean);
+
+      if (!val("#question")) { show("Write your scenario before publishing.", true); $("#question").focus(); return; }
+      if (choices.length === 1) {
+        show("Add both choices, or leave both empty for an open-ended scenario.", true);
+        (val("#choice-one") ? $("#choice-two") : $("#choice-one")).focus();
+        return;
+      }
+
+      const scenario = {
+        id: `scenario-${Date.now()}`,
+        question: val("#question"),
+        description: val("#description"),
+        category: $("#category").value,
+        choices,                                   // empty array = open-ended, answered in free text
+        type: choices.length ? "choice" : "open"
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("whatif-scenarios") || "[]");
+        saved.unshift(scenario);
+        localStorage.setItem("whatif-scenarios", JSON.stringify(saved));
+      } catch {
+        show("Couldn’t save your scenario in this browser. Check your storage settings and try again.", true);
+        return;
+      }
+
+      show("Scenario saved on this device. It will go to the community once the site is connected to a server.", false);
+      form.reset();
+      $("#question-count").textContent = "0/180";
+      $("#description-count").textContent = "0/300";
+    });
+  </script>
+</body>
+</html>

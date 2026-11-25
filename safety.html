@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safety | WHAT IF?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --card: #17141e;
+      --surface: #211d2b;
+      --border: #302b3b;
+      --text: #f3effa;
+      --body: #d0c9d8;
+      --muted: #a79fb4;
+      --purple: #b78aff;
+      --teal: #62d5d1;
+      --rose: #f5a5b2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh; margin: 0; padding: 32px 20px 56px; color: var(--text);
+      background: radial-gradient(ellipse at 50% 0, #21172e 0, transparent 46%), var(--bg);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+    .page { width: min(100%, 760px); margin: 0 auto; }
+    a { color: #c4a5ff; }
+    button { font: inherit; color: inherit; }
+    h1, h2, p { margin: 0; }
+    .back-link { display: inline-block; margin-bottom: 32px; color: var(--teal); font-size: 14px; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    .eyebrow { margin-bottom: 8px; color: #bba4df; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+    h1 { font-size: clamp(34px, 6vw, 48px); letter-spacing: -0.04em; line-height: 1.1; }
+    .intro { max-width: 60ch; margin: 14px 0 26px; color: var(--muted); }
+
+    .urgent { margin-bottom: 14px; padding: 20px; background: rgba(245, 165, 178, 0.07); border: 1px solid rgba(245, 165, 178, 0.35); border-radius: 16px; }
+    .urgent h2 { margin-bottom: 8px; color: var(--rose); font-size: 18px; }
+    .urgent p { max-width: 64ch; color: var(--body); font-size: 15px; }
+    .urgent p + p { margin-top: 8px; }
+
+    section { margin-bottom: 14px; padding: 22px; background: linear-gradient(145deg, #211d2b, var(--card) 80%); border: 1px solid var(--border); border-radius: 16px; }
+    h2 { color: var(--purple); font-size: 18px; line-height: 1.3; }
+    section h2 { margin-bottom: 8px; }
+    section p, section li { color: var(--body); font-size: 15px; max-width: 64ch; }
+    section p + p, section ul + p { margin-top: 10px; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .choice { padding: 8px 14px; color: #d5d6df; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-size: 14px; cursor: pointer; text-align: left; }
+    .choice:hover { border-color: rgba(183, 138, 255, 0.6); }
+    .choice[aria-pressed="true"] { color: #281a43; background: #d8c7ff; border-color: transparent; font-weight: 700; }
+    .answer { min-height: 84px; padding: 14px 16px; color: var(--body); background: #13111a; border: 1px solid var(--border); border-left: 3px solid var(--teal); border-radius: 10px; font-size: 15px; }
+    .answer strong { display: block; margin-bottom: 4px; color: #fff; }
+
+    .footer { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 14px; }
+    .footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .footer a { color: var(--body); text-decoration: none; }
+    .footer a:hover { color: #fff; text-decoration: underline; }
+
+    @media (max-width: 560px) { body { padding: 22px 16px 44px; } section, .urgent { padding: 18px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back-link" href="index.html">← Back to home</a>
+
+    <header>
+      <p class="eyebrow">WHAT IF?</p>
+      <h1>Safety</h1>
+      <p class="intro">WHAT IF? is a place to explore imaginary situations together. Here’s how to stay safe, what to do when something goes wrong, and where to get help.</p>
+    </header>
+
+    <aside class="urgent" aria-labelledby="urgent-title">
+      <h2 id="urgent-title">If you or someone else is in danger</h2>
+      <p>WHAT IF? isn’t an emergency service, and we can’t respond to emergencies. If someone is in immediate danger, contact your local emergency services or a trusted person nearby.</p>
+      <p>If you’re struggling, or worried about someone who is, you can find a helpline in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>.</p>
+    </aside>
+
+    <section aria-labelledby="what-do-i-do">
+      <h2 id="what-do-i-do">What should I do?</h2>
+      <p>Choose what you’ve seen or experienced.</p>
+      <div class="choices" id="choices" role="group" aria-label="What happened">
+        <button class="choice" type="button" aria-pressed="false" data-key="harass">Someone is harassing or threatening someone</button>
+        <button class="choice" type="button" aria-pressed="false" data-key="selfharm">An answer mentions self-harm</button>
+        <button class="choice" type="button" aria-pressed="false" data-key="private">Someone shared private information</button>
+        <button class="choice" type="button" aria-pressed="false" data-key="graphic">Sexual or graphic content</button>
+        <button class="choice" type="button" aria-pressed="false" data-key="spam">Spam or impersonation</button>
+      </div>
+      <div class="answer" id="answer" role="status" aria-live="polite">Pick an option above to see what to do next.</div>
+    </section>
+
+    <section aria-labelledby="reporting">
+      <h2 id="reporting">How reporting works</h2>
+      <p>Use the Report option on any scenario or answer, and choose the reason that fits best. Our moderation team reviews reports against the <a href="community_guide.html">community guidelines</a>.</p>
+      <ul>
+        <li>Content that breaks the guidelines may be removed, and accounts may be limited.</li>
+        <li>We may not be able to share the outcome of every report.</li>
+        <li>Please don’t report people just because you disagree with them. That makes it harder to find the content that’s actually harmful.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="protect">
+      <h2 id="protect">Protecting yourself</h2>
+      <ul>
+        <li>Scenarios and answers can be read by other people, so share only what you’re comfortable making public.</li>
+        <li>Keep full names, addresses, phone numbers, and other identifying details out of your answers, yours and other people’s.</li>
+        <li>You can stop reading or replying to a conversation at any time. If it’s upsetting, step away.</li>
+        <li>Content about difficult topics should come with a short warning in the scenario’s context.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <nav aria-label="Legal and help">
+        <a href="community_guide.html">Community guidelines</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="help.html">Help</a>
+      </nav>
+    </footer>
+  </main>
+
+  <script>
+    const GUIDANCE = {
+      harass: ["Report it", "Use the Report option on the answer or scenario. Don’t reply or retaliate. If you feel you’re in danger, contact your local emergency services."],
+      selfharm: ["Report it, and reach out", "Report the answer so our team can review it. If you think someone is in immediate danger, contact local emergency services or a trusted person nearby. You can find a helpline at findahelpline.com. If it’s about you, you don’t have to handle it alone."],
+      private: ["Report it", "Use the Report option and choose private information. Don’t repeat or reshare the details. If it’s your own information in your own answer, report that too so we can take it down."],
+      graphic: ["Report it", "Use the Report option on the scenario or answer and choose the reason that fits. You don’t need to keep looking at it while it’s reviewed."],
+      spam: ["Report it", "Use the Report option and choose spam or impersonation. Please don’t engage with the account while it’s reviewed."]
+    };
+    const buttons = document.querySelectorAll(".choice");
+    const answer = document.getElementById("answer");
+
+    buttons.forEach((btn) => btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const [title, text] = GUIDANCE[btn.dataset.key];
+      answer.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      answer.append(strong, text);
+    }));
+  </script>
+</body>
+</html>

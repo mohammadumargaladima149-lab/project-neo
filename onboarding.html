@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get started · WHAT IF?</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b12;
+      --surface: #141420;
+      --surface-hover: #1a1a29;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f4f2fb;
+      --muted: #9997ad;
+      --cyan: #47e5e7;
+      --purple: #a78bfa;
+      --pink: #ff69b4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      margin: 0;
+      padding: 28px 16px;
+      background:
+        radial-gradient(ellipse at 18% 5%, rgba(71, 229, 231, 0.1), transparent 30rem),
+        radial-gradient(ellipse at 86% 88%, rgba(167, 139, 250, 0.1), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .onboarding {
+      width: min(100%, 720px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 34px;
+      font-size: 0.9rem;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #11111a;
+      font-size: 1rem;
+    }
+
+    .panel {
+      padding: clamp(24px, 6vw, 48px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: rgba(20, 20, 32, 0.88);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(16px);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .progress-track {
+      height: 4px;
+      margin-bottom: 38px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      width: 33.333%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      transition: width 220ms ease;
+    }
+
+    .step[hidden] {
+      display: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--cyan);
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      letter-spacing: -0.05em;
+      line-height: 1.1;
+    }
+
+    .intro {
+      max-width: 490px;
+      margin: 12px 0 28px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 0.86rem;
+      font-weight: 650;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: #0e0e17;
+      color: var(--text);
+    }
+
+    .text-input:focus {
+      border-color: rgba(71, 229, 231, 0.65);
+      box-shadow: 0 0 0 3px rgba(71, 229, 231, 0.1);
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .choice {
+      position: relative;
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: 160ms ease;
+    }
+
+    .choice:hover {
+      border-color: rgba(167, 139, 250, 0.45);
+      background: var(--surface-hover);
+    }
+
+    .choice.selected {
+      border-color: rgba(71, 229, 231, 0.6);
+      background: rgba(71, 229, 231, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(71, 229, 231, 0.12);
+    }
+
+    .choice-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(167, 139, 250, 0.12);
+      font-size: 1.1rem;
+    }
+
+    .choice-title {
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .choice-check {
+      margin-left: auto;
+      color: var(--cyan);
+      opacity: 0;
+    }
+
+    .choice.selected .choice-check {
+      opacity: 1;
+    }
+
+    .alignment-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .alignment-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      cursor: pointer;
+    }
+
+    .alignment-option:has(input:checked) {
+      border-color: rgba(167, 139, 250, 0.65);
+      background: rgba(167, 139, 250, 0.08);
+    }
+
+    .alignment-option input {
+      accent-color: var(--purple);
+    }
+
+    .alignment-option strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.88rem;
+    }
+
+    .alignment-option span {
+      color: var(--muted);
+      font-size: 0.79rem;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #f5f0ff;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 160ms ease;
+    }
+
+    .button:hover {
+      border-color: rgba(167, 139, 250, 0.45);
+      background: var(--surface-hover);
+    }
+
+    .button:focus-visible,
+    .skip:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    h1:focus {
+      outline: none;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      color: #1f1f4f;
+      opacity: 0.4;
+    }
+
+    .button.primary {
+      border-color: transparent;
+      background: linear-gradient(100deg, var(--cyan), #90c8f4 55%, var(--purple));
+      color: #1f1f4f;
+    }
+
+    .button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .skip {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .skip:hover {
+      color: var(--text);
+    }
+
+    .footer-note {
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .panel {
+        padding: 24px 18px;
+        border-radius: 19px;
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      .choice {
+        min-height: 66px;
+      }
+
+      .actions {
+        margin-top: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="onboarding">
+    <div class="brand"><span class="brand-mark">✦</span> WHAT IF?</div>
+
+    <section class="panel" aria-label="Onboarding">
+      <div class="progress-meta">
+        <span id="stepLabel">Step 1 of 3</span>
+        <span id="stepPercent">33%</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <section class="step" data-step="0">
+        <p class="eyebrow">Make it yours</p>
+        <h1 tabindex="-1">Welcome to WHAT IF?</h1>
+        <p class="intro">Answer hypothetical questions, then discover how other people would answer them.</p>
+
+        <label class="field-label" for="displayName">What should we call you?</label>
+        <input class="text-input" id="displayName" type="text" placeholder="Your display name" maxlength="24" />
+        <p class="hint">You can change this later in your profile.</p>
+
+        <div class="actions">
+          <button class="skip" type="button" data-skip>Skip for now</button>
+          <button class="button primary" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="1" hidden>
+        <p class="eyebrow">Choose your interests</p>
+        <h1 tabindex="-1">What gets you thinking?</h1>
+        <p class="intro">Pick a few topics to shape the scenarios you’ll see. You can update these anytime.</p>
+
+        <div class="choices" aria-label="Choose interests">
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">🌀</span><span class="choice-title">Impossible</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">🧠</span><span class="choice-title">Mind</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">❤️</span><span class="choice-title">Life</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">🎲</span><span class="choice-title">Chaotic</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">🌍</span><span class="choice-title">Society</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">🚀</span><span class="choice-title">Future</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">⏳</span><span class="choice-title">Time</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="choice" type="button" aria-pressed="false">
+            <span class="choice-icon" aria-hidden="true">👽</span><span class="choice-title">Unknown</span><span class="choice-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button class="button" type="button" data-back>← Back</button>
+          <button class="button primary" type="button" data-next>Continue →</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="2" hidden>
+        <p class="eyebrow">One last thing</p>
+        <h1 tabindex="-1">How do you answer a what-if?</h1>
+        <p class="intro">There’s no right answer. Choose the style that feels closest to you, or skip this step.</p>
+
+        <div class="alignment-options">
+          <label class="alignment-option">
+            <input type="radio" name="alignment" value="gut" />
+            <div><strong>Go with my gut</strong><span>Answer fast with the first thing that comes to mind.</span></div>
+          </label>
+          <label class="alignment-option">
+            <input type="radio" name="alignment" value="reasoned" />
+            <div><strong>Think it through</strong><span>Weigh the options and explain my reasoning.</span></div>
+          </label>
+          <label class="alignment-option">
+            <input type="radio" name="alignment" value="funny" />
+            <div><strong>Make it funny</strong><span>Go for the unexpected, silly, or absurd answer.</span></div>
+          </label>
+          <label class="alignment-option">
+            <input type="radio" name="alignment" value="depends" />
+            <div><strong>It depends on the question</strong><span>Every scenario calls for a different approach.</span></div>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="button" type="button" data-back>← Back</button>
+          <a class="button primary" href="Feed.html">Start exploring ✨</a>
+        </div>
+      </section>
+    </section>
+
+    <p class="footer-note">Your perspective can change. That’s part of the journey.</p>
+  </main>
+
+  <script>
+    const steps = [...document.querySelectorAll(".step")];
+    const progressBar = document.getElementById("progressBar");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepPercent = document.getElementById("stepPercent");
+    let currentStep = 0;
+
+    function showStep(index, pushHistory = true) {
+      currentStep = Math.max(0, Math.min(index, steps.length - 1));
+      if (pushHistory) history.pushState({ step: currentStep }, "");
+
+      steps.forEach((step, i) => {
+        step.hidden = i !== currentStep;
+      });
+
+      const percent = Math.round(((currentStep + 1) / steps.length) * 100);
+      progressBar.style.width = `${percent}%`;
+      stepLabel.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+      stepPercent.textContent = `${percent}%`;
+      steps[currentStep].querySelector("h1").focus();
+    }
+
+    document.querySelectorAll("[data-next]").forEach(button => {
+      button.addEventListener("click", () => showStep(currentStep + 1));
+    });
+
+    document.querySelectorAll("[data-back]").forEach(button => {
+      button.addEventListener("click", () => history.back());
+    });
+
+    document.querySelectorAll(".choice").forEach(button => {
+      button.addEventListener("click", () => {
+        const selected = button.classList.toggle("selected");
+        button.setAttribute("aria-pressed", selected);
+      });
+    });
+
+    document.querySelector("[data-skip]").addEventListener("click", () => showStep(1));
+
+    // Browser Back/Forward move between steps too.
+    history.replaceState({ step: 0 }, "");
+    window.addEventListener("popstate", event => {
+      showStep(event.state && typeof event.state.step === "number" ? event.state.step : 0, false);
+    });
+  </script>
+</body>
+</html>

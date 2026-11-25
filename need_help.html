@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Need Help?</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0b13;
+      --border: #302b3b;
+      --text: #f3effa;
+      --muted: #a19aad;
+      --purple: #b78aff;
+      --teal: #62d5d1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #21172e 0, transparent 46%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    .page {
+      width: min(100%, 820px);
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 34px;
+      color: var(--teal);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .back-link:hover,
+    .contact a:hover {
+      text-decoration: underline;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #bba4df;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 54px);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 16px 0 30px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .faq {
+      display: grid;
+      gap: 12px;
+    }
+
+    .faq details {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #211d2b, #17141e 80%);
+    }
+
+    .faq summary {
+      position: relative;
+      padding-right: 28px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq summary::after {
+      position: absolute;
+      right: 0;
+      color: var(--purple);
+      content: "+";
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .faq details[open] summary::after {
+      content: "−";
+    }
+
+    .faq details p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .contact {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #17141e;
+    }
+
+    .contact h2 {
+      margin: 0 0 6px;
+      color: var(--purple);
+      font-size: 18px;
+    }
+
+    .contact p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .contact a {
+      color: var(--teal);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 22px 16px;
+      }
+
+      .back-link {
+        margin-bottom: 26px;
+      }
+
+      .faq details {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <a class="back-link" href="index.html">← Back to the debate</a>
+
+    <header>
+      <p class="eyebrow">What if</p>
+      <h1>Need help?</h1>
+      <p class="intro">
+        Find answers to common questions about exploring dilemmas and joining
+        the conversation.
+      </p>
+    </header>
+
+    <section class="faq" aria-label="Frequently asked questions">
+      <details>
+        <summary>How do I join a debate?</summary>
+        <p>
+          Open a dilemma and select the action to view or join its discussion.
+          Follow any instructions shown on the page.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do I save a dilemma?</summary>
+        <p>
+          Select the bookmark icon on a dilemma to save it. Select it again to
+          remove it from your saved items.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do I vote on an inquiry?</summary>
+        <p>
+          Select the option you want to support. The page should show which
+          option you selected.
+        </p>
+      </details>
+
+      <details>
+        <summary>How can I share an inquiry?</summary>
+        <p>
+          Select the share icon. If sharing isn’t supported on your device,
+          the page may copy the link instead.
+        </p>
+      </details>
+
+      <details>
+        <summary>How do I report a concern?</summary>
+        <p>
+          Contact the team using the email below and include a link to the
+          relevant content and a short description of the issue.
+        </p>
+      </details>
+
+      <details>
+        <summary>Something isn’t working. What should I do?</summary>
+        <p>
+          Try refreshing the page. If the issue continues, email us with a
+          description of what happened and the device and browser you’re using.
+        </p>
+      </details>
+    </section>
+
+    <section class="contact">
+      <h2>Still need help?</h2>
+      <p>
+        Email us at
+        <a href="mailto:[your-support-email]">[your-support-email]</a>.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
